@@ -1,0 +1,1 @@
+export {default as collectionRouter} from './collections.controller.js'

@@ -1,0 +1,308 @@
+
+use assignment8
+1)
+ db.createCollection('books',{
+...     validator: {
+...       $jsonSchema: {
+...         bsonType: "object",
+...         required: ["title"],
+...         properties: {
+...           title: {
+...             bsonType: "string",
+...             minLength: 2,
+...           },
+...         },
+...       },
+...     },
+...   })
+
+///////////////////////
+2)
+ db.authors.insertOne({
+... name:"Author1",
+... nationality:"Britich"
+... })
+{
+  acknowledged: true,
+  insertedId: ObjectId('697bececbbe79eb1e4628ca0')
+}
+
+///////////////////////
+3)
+ db.createCollection("logs", {
+...     capped: true,
+...     size: 1024 * 1024,
+...   })
+{ ok: 1 }
+
+///////////////////
+4)
+db.books.createIndex({ title: 1 })
+title_1
+
+////////////////////
+5)
+db.books.insertOne({
+... title:'Book1',
+... author:'Ali',
+... year:1937,
+... genres:['fantasy','Adventure']
+... })
+{
+  acknowledged: true,
+  insertedId: ObjectId('697bee5fbbe79eb1e4628ca1')
+}
+
+/////////////////
+6)
+
+ db.books.insertMany([{title : "Future",
+... author :"George Orwell",
+...  year : 2020,
+... genres :["Science Fiction"]
+... },{
+... title : "To Kill a Mockingbird",
+... author :"Marper Lee",
+... year : 1960,
+... genres :["Classic" , "Fiction"]
+... },{
+... title : "Brave New World",
+... author :"Aldous Huxley",
+... year : 2006,
+... genres :["Dystopian" , "Science Fiction"]
+... }])
+{
+  acknowledged: true,
+  insertedIds: {
+    '0': ObjectId('697befe9bbe79eb1e4628ca2'),
+    '1': ObjectId('697befe9bbe79eb1e4628ca3'),
+    '2': ObjectId('697befe9bbe79eb1e4628ca4')
+  }
+}
+
+///////////////////////////
+7)
+db.logs.insertOne({
+... book_id: ObjectId('697befe9bbe79eb1e4628ca2'),
+... action : "borrowend"
+... })
+{
+  acknowledged: true,
+  insertedId: ObjectId('697bf0a5bbe79eb1e4628ca5')
+}
+
+///////////////////////////
+8)
+db.books.updateOne({
+... title:'Future'},
+... {$set:{year:2022}}
+... )
+{
+  acknowledged: true,
+  insertedId: null,
+  matchedCount: 1,
+  modifiedCount: 1,
+  upsertedCount: 0
+}
+
+//////////////////////
+9)
+db.books.findOne({title:'Brave New World'})
+{
+  _id: ObjectId('697befe9bbe79eb1e4628ca4'),
+  title: 'Brave New World',
+  author: 'Aldous Huxley',
+  year: 2006,
+  genres: [ 'Dystopian', 'Science Fiction' ]
+}
+
+//////////////////////////
+10)
+ db.books.find({year:{$gte:1990 , $lte : 2010}})
+[
+  {
+    _id: ObjectId('697befe9bbe79eb1e4628ca4'),
+    title: 'Brave New World',
+    author: 'Aldous Huxley',
+    year: 2006,
+    genres: [ 'Dystopian', 'Science Fiction' ]
+  }
+]
+
+/////////////////////////
+11)
+db.books.find({genres:'Science Fiction'})
+[
+  {
+    _id: ObjectId('697befe9bbe79eb1e4628ca2'),
+    title: 'Future',
+    author: 'George Orwell',
+    year: 2022,
+    genres: [ 'Science Fiction' ]
+  },
+  {
+    _id: ObjectId('697befe9bbe79eb1e4628ca4'),
+    title: 'Brave New World',
+    author: 'Aldous Huxley',
+    year: 2006,
+    genres: [ 'Dystopian', 'Science Fiction' ]
+  }
+]
+
+///////////////////////////////
+12)
+db.books.find({})
+...       .sort({ year: 1 })
+...       .skip(2)
+...       .limit(3)
+[
+  {
+    _id: ObjectId('697befe9bbe79eb1e4628ca4'),
+    title: 'Brave New World',
+    author: 'Aldous Huxley',
+    year: 2006,
+    genres: [ 'Dystopian', 'Science Fiction' ]
+  },
+  {
+    _id: ObjectId('697befe9bbe79eb1e4628ca2'),
+    title: 'Future',
+    author: 'George Orwell',
+    year: 2022,
+    genres: [ 'Science Fiction' ]
+  }
+]
+
+////////////////////////////
+13)
+db.books.find({ year: { $type: "int" } })
+[
+  {
+    _id: ObjectId('697bee5fbbe79eb1e4628ca1'),
+    title: 'Book1',
+    author: 'Ali',
+    year: 1937,
+    genres: [ 'fantasy', 'Adventure' ]
+  },
+  {
+    _id: ObjectId('697befe9bbe79eb1e4628ca2'),
+    title: 'Future',
+    author: 'George Orwell',
+    year: 2022,
+    genres: [ 'Science Fiction' ]
+  },
+  {
+    _id: ObjectId('697befe9bbe79eb1e4628ca3'),
+    title: 'To Kill a Mockingbird',
+    author: 'Marper Lee',
+    year: 1960,
+    genres: [ 'Classic', 'Fiction' ]
+  },
+  {
+    _id: ObjectId('697befe9bbe79eb1e4628ca4'),
+    title: 'Brave New World',
+    author: 'Aldous Huxley',
+    year: 2006,
+    genres: [ 'Dystopian', 'Science Fiction' ]
+  }
+]
+
+/////////////////////////////////
+14)
+db.books.find({ genres: { $nin: ["Science Fiction", "Horror"] } })
+
+[
+  {
+    _id: ObjectId('697bee5fbbe79eb1e4628ca1'),
+    title: 'Book1',
+    author: 'Ali',
+    year: 1937,
+    genres: [ 'fantasy', 'Adventure' ]
+  },
+  {
+    _id: ObjectId('697befe9bbe79eb1e4628ca3'),
+    title: 'To Kill a Mockingbird',
+    author: 'Marper Lee',
+    year: 1960,
+    genres: [ 'Classic', 'Fiction' ]
+  }
+]
+
+///////////////////
+
+15)
+db.books.deleteMany({ year: { $lt: 2000 } });
+{ acknowledged: true, deletedCount: 2 }
+
+///////////////////////////
+16)
+ db.books.aggregate([
+... { $match: { year: { $gt: 2000 } } },
+... { $sort: { year: -1 } },
+... ])
+[
+  {
+    _id: ObjectId('697befe9bbe79eb1e4628ca2'),
+    title: 'Future',
+    author: 'George Orwell',
+    year: 2022,
+    genres: [ 'Science Fiction' ]
+  },
+  {
+    _id: ObjectId('697befe9bbe79eb1e4628ca4'),
+    title: 'Brave New World',
+    author: 'Aldous Huxley',
+    year: 2006,
+    genres: [ 'Dystopian', 'Science Fiction' ]
+  }
+
+  ///////////////////////////
+  17)
+   db.books.aggregate([
+...   { $match: { year: { $gt: 2000 } } },
+...   { $project: { _id: 0, title: 1, author: 1, year: 1 } }
+... ])
+...
+[
+  { title: 'Future', author: 'George Orwell', year: 2022 },
+  { title: 'Brave New World', author: 'Aldous Huxley', year: 2006 }
+]
+
+////////////////////////
+18)
+ db.books.aggregate([
+...         { $unwind: "$genres" },
+...         { $project: { _id: 0, title: 1, genres: 1 } },
+...       ])
+[
+  { title: 'Future', genres: 'Science Fiction' },
+  { title: 'Brave New World', genres: 'Dystopian' },
+  { title: 'Brave New World', genres: 'Science Fiction' }
+]
+//////////////////////////
+19)
+ db.logs      .aggregate([
+...         {
+...           $lookup: {
+...             from: "books",
+...             localField: "book_id",
+...             foreignField: "_id",
+...             as: "book_details",
+...           },
+...         },
+...
+...         {
+...           $project: {
+...             _id: 0,
+...             action: 1,
+...             "book_details.title": 1,
+...             "book_details.author": 1,
+...             "book_details.year": 1,
+...           },
+...         },
+...       ])
+[
+  {
+    action: 'borrowend',
+    book_details: [ { title: 'Future', author: 'George Orwell', year: 2022 } ]
+  }
+]
